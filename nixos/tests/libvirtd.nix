@@ -89,5 +89,15 @@
 
         # Now the service should be active
         virthost.succeed("systemctl is-active libvirt-dbus.service")
+
+        # Querying the QEMU connection forces libvirt-dbus to open a real
+        # qemu:///system connection, which authenticates the libvirtdbus
+        # system user against libvirtd via polkit. The libvirt-dbus
+        # package ships the polkit rule that allows this; the dbus.enable
+        # block must put the package on a path polkit scans
+        # (share/polkit-1/rules.d under environment.systemPackages), or
+        # libvirtd denies the connection with "no polkit agent available
+        # to authenticate action 'org.libvirt.unix.manage'".
+        virthost.succeed("busctl get-property org.libvirt /org/libvirt/QEMU org.libvirt.Connect Hostname")
     '';
 }

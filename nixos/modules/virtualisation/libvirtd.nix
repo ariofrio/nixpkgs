@@ -420,12 +420,15 @@ in
     environment = {
       # this file is expected in /etc/qemu and not sysconfdir (/var/lib)
       etc."qemu/bridge.conf".text = lib.concatMapStringsSep "\n" (e: "allow ${e}") cfg.allowedBridges;
-      systemPackages = with pkgs; [
-        netcat
-        config.networking.firewall.package
-        cfg.package
-        cfg.qemu.package
-      ];
+      systemPackages =
+        with pkgs;
+        [
+          netcat
+          config.networking.firewall.package
+          cfg.package
+          cfg.qemu.package
+        ]
+        ++ lib.optional cfg.dbus.enable cfg.dbus.package;
       etc.ethertypes.source = "${pkgs.iptables}/etc/ethertypes";
     };
 
